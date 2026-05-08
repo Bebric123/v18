@@ -1,0 +1,19 @@
+{% extends 'flatpages/default.html' %}
+
+{% block title %}Вход{% endblock %}
+{% block header_title %}Вход{% endblock %}
+
+{% block content %}
+<main class="page">
+  <h1>Вход</h1>
+
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn" type="submit">Войти</button>
+      <a class="btn secondary" href="{% url 'products_list' %}">Продолжить как гость</a>
+    </form>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'flatpages/default.html' %}
+
+{% block title %}Список товаров{% endblock %}
+{% block header_title %}Список товаров{% endblock %}
+
+{% block content %}
+<main class="page">
+    <h1>Список товаров</h1>
+
+    <section class="toolbar">
+        <form id="filtersForm" method="get" class="filters">
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                placeholder="Поиск..."
+                autocomplete="off"
+            >
+
+            <select name="category">
+                <option value="all" {% if selected_category == 'all' %}selected{% endif %}>Все категории</option>
+                {% for c in categories %}
+                    <option value="{{ c.id }}" {% if selected_category|stringformat:"s" == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name_category }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="supplier">
+                <option value="all" {% if selected_supplier == 'all' %}selected{% endif %}>Все поставщики</option>
+                {% for s in suppliers %}
+                    <option value="{{ s.id }}" {% if selected_supplier|stringformat:"s" == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name_supplier }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="sort">
+                <option value="" {% if not sort %}selected{% endif %}>Без сортировки</option>
+                <option value="qty" {% if sort == 'qty' %}selected{% endif %}>По складу</option>
+                <option value="final_price" {% if sort == 'final_price' %}selected{% endif %}>По итоговой цене</option>
+            </select>
+
+            <select name="dir">
+                <option value="asc" {% if dir == 'asc' %}selected{% endif %}>По возрастанию</option>
+                <option value="desc" {% if dir == 'desc' %}selected{% endif %}>По убыванию</option>
+            </select>
+
+            <noscript>
+                <button type="submit">Применить</button>
+            </noscript>
+        </form>
+
+        {% if current_role_name|lower == 'администратор' or current_role_name|lower == 'admin' or current_role_name|lower == 'administrator' or current_role_name|lower == 'админ' %}
+            <a class="btn" href="{% url 'product_add' %}">Добавить товар</a>
+        {% endif %}
+    </section>
+
+    <section class="list">
+        {% for product in products %}
+            {% if product.out_of_stock %}
+                {% with row_bg="#D9F0FF" %}
+                    {% include "product_row.html" %}
+                {% endwith %}
+            {% elif product.sale|default:0|add:0 > 15 %}
+                {% with row_bg="#FFF2A8" %}
+                    {% include "product_row.html" %}
+                {% endwith %}
+            {% else %}
+                {% with row_bg="" %}
+                    {% include "product_row.html" %}
+                {% endwith %}
+            {% endif %}
+        {% empty %}
+            <div class="empty">Товары не найдены.</div>
+        {% endfor %}
+    </section>
+</main>
+
+<script>
+  (function () {
+    const form = document.getElementById('filtersForm');
+    if (!form) return;
+
+    let t = null;
+    function scheduleSubmit() {
+      if (t) window.clearTimeout(t);
+      t = window.setTimeout(() => form.submit(), 250);
+    }
+
+    form.addEventListener('input', scheduleSubmit);
+    form.addEventListener('change', scheduleSubmit);
+  })();
+</script>
+{% endblock %}

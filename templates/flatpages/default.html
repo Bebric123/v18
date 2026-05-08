@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles18.css' %}">
+    <link rel="icon" href="{% static 'img/logo18.jpg' %}">
+</head>
+<body>
+    <header>
+        <div class="topbar">
+            <div class="brand">
+                <img src="{% static 'img/logo18.jpg' %}" alt="logo" width="48" height="48">
+                <div class="brand-text">
+                    <div class="brand-title">В18</div>
+                    <div class="brand-subtitle">{% block header_title %}{% endblock %}</div>
+                </div>
+            </div>
+
+            <nav class="nav">
+                <a href="{% url 'products_list' %}">Товары</a>
+                {% if is_authenticated %}
+                    {% if current_role_name|lower == 'менеджер' or current_role_name|lower == 'администратор' or current_role_name|lower == 'manager' or current_role_name|lower == 'admin' or current_role_name|lower == 'administrator' %}
+                        <a href="{% url 'orders_list' %}">Заказы</a>
+                    {% endif %}
+                    <a href="{% url 'logout' %}">Выход</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Вход</a>
+                {% endif %}
+            </nav>
+        </div>
+
+        <div class="userbar">
+            {% if is_authenticated %}
+                <div class="userinfo">Пользователь: {{ current_user_name }} ({{ current_role_name }})</div>
+            {% else %}
+                <div class="userinfo">Пользователь: Гость</div>
+            {% endif %}
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block content %}
+    {% endblock %}
+</body>
+</html>

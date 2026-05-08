@@ -1,0 +1,57 @@
+<div class="product-row" {% if row_bg %}style="background: {{ row_bg }}"{% endif %}>
+  <div class="product-main">
+    <div class="product-image">
+      {% if product.path_img %}
+        {% if product.path_img|slice:":4" == "http" %}
+          <img src="{{ product.path_img }}" alt="{{ product.name_product }}" width="96" height="96">
+        {% elif product.path_img|slice:":1" == "/" %}
+          <img src="{{ product.path_img }}" alt="{{ product.name_product }}" width="96" height="96">
+        {% else %}
+          <img src="/media/{{ product.path_img }}" alt="{{ product.name_product }}" width="96" height="96">
+        {% endif %}
+      {% else %}
+        {% load static %}
+        <img src="{% static 'img/logo18.jpg' %}" alt="no image" width="96" height="96">
+      {% endif %}
+    </div>
+
+    <div class="product-info">
+      <div class="product-title">
+        <strong>{{ product.name_product }}</strong>
+        <span class="muted">({{ product.article }})</span>
+      </div>
+
+      <div class="product-meta">
+        <div>Категория: {{ product.category.name_category }}</div>
+        <div>Производитель: {{ product.manufacturer.name_product }}</div>
+        <div>Поставщик: {{ product.supplier.name_supplier }}</div>
+      </div>
+
+      <div class="product-desc">{{ product.desc }}</div>
+    </div>
+  </div>
+
+  <div class="product-stats">
+    <div>Ед.: {{ product.unit.unit }}</div>
+    <div>Склад: {{ product.qty_werehouse }}</div>
+    <div>Скидка: {{ product.sale|default:0 }}%</div>
+
+    {% if product.sale|default:0|add:0 > 0 %}
+      <div class="product-price">
+        <span style="text-decoration: line-through; color: #C00;">{{ product.price }}</span>
+        <span style="color: #000;">→ {{ product.final_price }}</span>
+      </div>
+    {% else %}
+      <div class="product-price">
+        <span style="color: #000;">{{ product.price }}</span>
+      </div>
+    {% endif %}
+
+    {% if current_role_name|lower == 'администратор' or current_role_name|lower == 'admin' or current_role_name|lower == 'administrator' or current_role_name|lower == 'админ' %}
+      <div class="row-actions">
+        <a class="btn" href="{% url 'product_edit' product.id %}">Редактировать</a>
+        <a class="btn danger" href="{% url 'product_delete' product.id %}">Удалить</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
